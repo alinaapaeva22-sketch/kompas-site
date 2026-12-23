@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КОМПАС</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <span>Бесплатная доставка Почтой России от 5 000 ₽</span>
+      <span>Махачкала • +7 (999) 444-88-66</span>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <button class="logo" data-view="home" type="button">
+        <!-- Анимированный логотип из Figma (положите файл logo.gif в папку images/) -->
+        <img src="C:\Users\MAIBENBEN\OneDrive\Desktop\kompas-site\logo.gif" alt="Компас" class="logo__gif" />
+        <strong>КОМПАС</strong>
+      </button>
+
+      <button class="btn btn--dark" data-view="catalog" type="button">☰ Каталог</button>
+
+      <form class="search" id="searchForm">
+        <input id="searchInput" type="search" placeholder="Поиск снаряжения..." />
+        <button class="btn btn--orange" type="submit">Найти</button>
+      </form>
+
+      <nav class="nav-actions" aria-label="Разделы сайта">
+        <button class="nav-btn is-active" data-view="home" type="button">Главная</button>
+        <button class="nav-btn" data-view="favorites" type="button">
+          ♥ Избранное <span class="badge" id="favCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="cart" type="button">
+          🛒 Корзина <span class="badge" id="cartCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="address" type="button">
+          📍 Адрес доставки
+        </button>
+        <button class="nav-btn" data-view="orders" type="button">
+          📦 Мои заказы <span class="badge" id="ordersCount">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main">
+    <section id="view-home" class="view is-active">
+      <div class="slider">
+        <div class="slider__slides" id="heroSlides"></div>
+        <button class="slider__arrow slider__arrow--prev" id="prevSlide" type="button" aria-label="Предыдущий слайд">❮</button>
+        <button class="slider__arrow slider__arrow--next" id="nextSlide" type="button" aria-label="Следующий слайд">❯</button>
+        <div class="slider__dots" id="sliderDots"></div>
+      </div>
+
+      <div class="section-head">
+        <h2>Популярное снаряжение</h2>
+        <button class="link-btn" data-view="catalog" type="button">Весь каталог →</button>
+      </div>
+      <div class="products-grid" id="homeProducts"></div>
+
+      <div class="section-head">
+        <h2>Журнал путешествий: куда отправиться за впечатлениями</h2>
+        <span class="muted">Дагестан • Камчатка • Алтай • Патагония • Непал • Исландия</span>
+      </div>
+      <div class="articles-grid" id="articlesGrid"></div>
+            <div class="section-head">
+        <h2>Отзывы туристов и покупателей</h2>
+        <span class="muted" id="reviewsSummary"></span>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid"></div>
+
+      <form class="review-form" id="reviewForm">
+        <h3>Оставить отзыв о снаряжении</h3>
+        <div class="review-form__row">
+          <input id="reviewAuthor" required placeholder="Ваше имя (например, Расул)" />
+          <select id="reviewProduct" aria-label="Товар"></select>
+          <select id="reviewRating" aria-label="Оценка">
+            <option value="5">★★★★★ (5 из 5)</option>
+            <option value="4">★★★★☆ (4 из 5)</option>
+            <option value="3">★★★☆☆ (3 из 5)</option>
+            <option value="2">★★☆☆☆ (2 из 5)</option>
+            <option value="1">★☆☆☆☆ (1 из 5)</option>
+          </select>
+        </div>
+        <input id="reviewRoute" placeholder="Где проверяли (например, Гуниб, Эльбрус, Алтай)" />
+        <textarea id="reviewText" rows="3" required placeholder="Как показало себя снаряжение в походе?"></textarea>
+        <button class="btn btn--orange" type="submit">Опубликовать отзыв</button>
+      </form>
+    </section>
+
+    <section id="view-catalog" class="view">
+      <div class="catalog-layout">
+        <aside class="sidebar">
+          <h3>Категории</h3>
+          <div id="catalogSidebar" class="sidebar__list"></div>
+        </aside>
+        <div>
+          <div class="section-head">
+            <h2 id="catalogTitle">Каталог: Все товары</h2>
+            <button class="link-btn" data-view="home" type="button">← На главную</button>
+          </div>
+          <div class="products-grid products-grid--3" id="catalogProducts"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-favorites" class="view">
+      <div class="section-head">
+        <h2>Избранное</h2>
+        <button class="link-btn" data-view="catalog" type="button">← В каталог</button>
+      </div>
+      <div class="products-grid" id="favoritesGrid"></div>
+    </section>
+
+    <section id="view-cart" class="view">
+      <div class="section-head">
+        <h2>Корзина</h2>
+        <button class="link-btn" data-view="catalog" type="button">← Продолжить покупки</button>
+      </div>
+      <div class="cart-layout">
+        <div id="cartItems" class="cart-list"></div>
+        <aside class="summary-card">
+          <h3>Ваш заказ</h3>
+          <p class="summary-row"><span>Товары</span><strong id="cartSubtotal">0 ₽</strong></p>
+          <p class="summary-row"><span>Доставка Почтой России</span><strong id="cartDelivery">Бесплатно</strong></p>
+          <p class="summary-row summary-row--total"><span>Итого</span><strong id="cartTotal">0 ₽</strong></p>
+          <div class="selected-office">
+            <small>Отделение Почты России:</small>
+            <strong id="cartOfficeLabel"></strong>
+            <button class="link-btn" data-view="address" type="button">Изменить на карте →</button>
+          </div>
+          <button class="btn btn--orange btn--full" id="openCheckoutBtn" type="button">Оформить заказ</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-address" class="view">
+      <div class="section-head">
+        <h2>Адрес доставки — отделения Почты России</h2>
+        <a class="link-btn" href="https://yandex.ru/maps/-/CXdLeHYC" target="_blank" rel="noopener noreferrer">Открыть в Яндекс.Картах ↗</a>
+      </div>
+      <p class="muted map-hint">Двигайте карту, приближайте колесиком и нажмите на метку отделения Почты России или выберите его в списке слева.</p>
+      <div class="map-layout">
+        <aside class="office-list" id="officeList"></aside>
+        <div id="yandexMap" class="yandex-map"></div>
+      </div>
+    </section>
+
+    <section id="view-orders" class="view">
+      <div class="section-head">
+        <h2>Мои заказы</h2>
+        <button class="link-btn" data-view="catalog" type="button">← В каталог</button>
+      </div>
+      <div id="ordersList" class="orders-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <strong>КОМПАС</strong>
+        <p>Снаряжение для горного туризма, альпинизма и экспедиций.</p>
+      </div>
+      <div>
+        <p>г. Махачкала, пр-т Расула Гамзатова, 42</p>
+        <p>© 2026 Туристический магазин «Компас»</p>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="checkoutModal" class="modal">
+    <form id="checkoutForm" class="modal__box">
+      <h3>Оформление заказа</h3>
+      <p class="muted">Сумма к оплате: <strong id="modalTotal">0 ₽</strong></p>
+      <p class="muted">Отделение: <strong id="modalOffice"></strong></p>
+      <label>Имя и фамилия <input id="customerName" required placeholder="Амина Алиева" /></label>
+      <label>Номер телефона <input id="customerPhone" required type="tel" placeholder="+7 (999) 123-45-67" /></label>
+      <label>Адрес получателя <input id="customerAddress" required placeholder="г. Махачкала, ул. Ленина, 15" /></label>
+      <div class="modal__actions">
+        <button class="btn" type="button" id="closeCheckoutBtn">Отмена</button>
+        <button class="btn btn--orange" type="submit">Подтвердить и получить QR-код</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="qrModal" class="modal">
+    <div class="modal__box modal__box--center">
+      <h3>Заказ оформлен</h3>
+      <p class="muted">Покажите этот QR-код оператору в отделении Почты России</p>
+      <img id="qrModalImg" alt="QR-код заказа" class="qr-img" />
+      <p><strong id="qrModalTrack"></strong></p>
+      <p class="muted">Ожидаемая дата приезда: <strong id="qrModalDate"></strong></p>
+      <button class="btn btn--dark btn--full" type="button" id="goOrdersBtn">Перейти в «Мои заказы»</button>
+    </div>
+  </dialog>
+
+  <dialog id="articleModal" class="modal">
+    <div class="modal__box">
+      <img id="articleModalImg" alt="" class="article-modal-img" />
+      <small id="articleModalRegion" class="article-tag"></small>
+      <h3 id="articleModalTitle"></h3>
+      <p id="articleModalBody" class="article-body"></p>
+      <div class="modal__actions">
+        <button class="btn" type="button" id="closeArticleBtn">Закрыть</button>
+        <button class="btn btn--orange" type="button" id="articleToCatalogBtn">Выбрать снаряжение</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
